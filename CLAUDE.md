@@ -17,26 +17,29 @@ A personal Neovim configuration forked from [kickstart.nvim](https://github.com/
 
 The `.github/workflows/stylua.yml` action is inherited from upstream and gated to the `nvim-lua/kickstart.nvim` repo, so it does **not** run on this fork — run `stylua` locally before committing.
 
+Upstream kickstart is the `upstream` remote: `git fetch upstream && git log --oneline HEAD..upstream/master` to see what's new, then `git merge upstream/master`. Conflicts usually land in the commented-out example entries of the `servers` table.
+
 ## Architecture
 
-- **`init.lua`** is the entire config. It is split into nine `do ... end` blocks labelled `SECTION 1` … `SECTION 9` (Foundation, Plugin-manager intro, UI plugins, Search/nav, LSP, Formatting, Autocomplete, Treesitter, Optional examples). The `do`-blocks scope locals so sections stay independent. Almost every change lands in one of these sections.
-- **Plugins use `vim.pack`, not `lazy.nvim`.** There is no central plugin table. To add a plugin: call `vim.pack.add { gh 'owner/repo' }` in the relevant section, then `require('plugin').setup { ... }` immediately after. `gh()` (defined after SECTION 2) just prepends `https://github.com/`. `vim.pack.add` is imperative and de-duplicates, so a shared dependency (e.g. `plenary.nvim`) can be listed by multiple sections safely. Build steps (fzf-native, LuaSnip, treesitter) are handled by the `PackChanged` autocommand in SECTION 2.
+- **`init.lua`** is the entire config. It is split into ten `do ... end` blocks labelled `SECTION 1` … `SECTION 10` (Options, Keymaps & autocmds, Plugin-manager intro, UI plugins, Search/nav, LSP, Formatting, Autocomplete, Treesitter, Optional examples). The `do`-blocks scope locals so sections stay independent. Almost every change lands in one of these sections.
+- **Plugins use `vim.pack`, not `lazy.nvim`.** There is no central plugin table. To add a plugin: call `vim.pack.add { gh 'owner/repo' }` in the relevant section, then `require('plugin').setup { ... }` immediately after. `gh()` (defined after SECTION 3) just prepends `https://github.com/`. `vim.pack.add` is imperative and de-duplicates, so a shared dependency (e.g. `plenary.nvim`) can be listed by multiple sections safely. Build steps (fzf-native, LuaSnip, treesitter) are handled by the `PackChanged` autocommand in SECTION 3.
 - Plugin versions are pinned in **`nvim-pack-lock.json`** (tracked in this fork; `.gitignore` deliberately un-ignores it).
-- **`lua/kickstart/plugins/`** — optional upstream plugin modules, activated only when explicitly `require`d at the bottom of SECTION 9. Currently only `autopairs` is enabled; `debug`, `indent_line`, `lint`, `neo-tree`, `gitsigns` exist but are commented out.
-- **`lua/custom/plugins/`** — `init.lua` there auto-`require`s every other `*.lua` file in the directory, but the `require 'custom.plugins'` line in SECTION 9 is commented out, so the directory is currently inert. New customizations are added inline to `init.lua` instead.
+- **`lua/kickstart/plugins/`** — optional upstream plugin modules, activated only when explicitly `require`d at the bottom of SECTION 10. Currently only `autopairs` is enabled; `debug`, `indent_line`, `lint`, `neo-tree` exist but are commented out. (gitsigns and its recommended keymaps are configured inline in SECTION 4.)
+- **`lua/custom/plugins/`** — `init.lua` there auto-`require`s every other `*.lua` file in the directory, but the `require 'custom.plugins'` line in SECTION 10 is commented out, so the directory is currently inert. New customizations are added inline to `init.lua` instead.
 - **`lua/kickstart/health.lua`** — backs `:checkhealth kickstart`.
+- **Icons come from `mini.icons`** (SECTION 4, gated on `vim.g.have_nerd_font`), which also mocks `nvim-web-devicons` for plugins that `require` it (telescope, diffview, …). Don't add `nvim-web-devicons` back.
 
-## LSP setup (SECTION 5)
+## LSP setup (SECTION 6)
 
 - The `servers` table maps language-server names (`vim.lsp.Config` entries) to per-server overrides. `vim.tbl_keys(servers)` is fed to `mason-tool-installer` for auto-install, and the `for name, server` loop calls `vim.lsp.config(name, server)` + `vim.lsp.enable(name)`. **To add a server, add an entry to `servers`** — install and enable are automatic.
 - Pure tools that are *not* language servers (formatters, etc.) go in the `vim.list_extend(ensure_installed, { ... })` list, **not** in `servers` — currently `prettier` lives there.
-- **TypeScript is the exception**: handled by `typescript-tools.nvim` (set up at the end of SECTION 5), not by `ts_ls` in the `servers` table.
+- **TypeScript is the exception**: handled by `typescript-tools.nvim` (set up at the end of SECTION 6), not by `tsc`/`ts_ls` in the `servers` table.
 - `julials` swaps `cmd[1]` to a dedicated julia binary, if present, by patching the resolved `vim.lsp.config.julials.cmd` after the enable loop.
-- Diagnostics render as **virtual lines** (`vim.diagnostic.config` in SECTION 1) — the built-in replacement for the old `lsp_lines.nvim` plugin.
+- Diagnostics render as **virtual lines** (`vim.diagnostic.config` in SECTION 2) — the built-in replacement for the old `lsp_lines.nvim` plugin.
 
-## Formatting (SECTION 6)
+## Formatting (SECTION 7)
 
-`conform.nvim` formats on save for every filetype **except C/C++** (`disable_filetypes` in `format_on_save`). `formatters_by_ft` maps Lua → `stylua` and the web filetypes → `prettier`. A new formatter must also be installed by Mason — add it to the `ensure_installed` list in SECTION 5.
+`conform.nvim` formats on save for every filetype **except C/C++** (`disable_filetypes` in `format_on_save`). `formatters_by_ft` maps Lua → `stylua` and the web filetypes → `prettier`. A new formatter must also be installed by Mason — add it to the `ensure_installed` list in SECTION 6.
 
 ## Local customizations beyond stock kickstart
 

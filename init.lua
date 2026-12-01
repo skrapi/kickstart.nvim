@@ -927,9 +927,7 @@ do
       -- Format on save for every filetype except those without a well
       -- standardized coding style. Add filetypes here to opt them out.
       local disable_filetypes = { c = true, cpp = true }
-      if disable_filetypes[vim.bo[bufnr].filetype] then
-        return nil
-      end
+      if disable_filetypes[vim.bo[bufnr].filetype] then return nil end
       return { timeout_ms = 500 }
     end,
     default_format_opts = {
