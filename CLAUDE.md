@@ -47,6 +47,7 @@ Easy to miss, and what distinguishes this fork:
 - Wayland clipboard via `wl-clipboard` (`vim.g.clipboard` block in SECTION 1; assumes `wl-copy`/`wl-paste` exist).
 - `mouse = 'n'` — mouse enabled only in normal mode.
 - Keymaps: `jk` exits insert mode; `<C-d>`/`<C-u>` re-centre the view; `<leader>?` shows buffer-local keymaps.
+- Cargo runner (end of SECTION 2): `<leader>c{b,c,l,r,t}` and `:Cargo` run cargo in a reusable bottom terminal split from the project root. Neovim's bundled Rust ftplugin defines its own buffer-local `:Cargo`/`:Cbuild`/`:Crun`/…; they are routed into the same split via `g:cargo_shell_command_runner = 'CargoTerminal'` rather than overridden.
 - `gruvbox` colorscheme (replaces upstream's `tokyonight`).
 - Extra plugins added inline: `neogit` (+ `diffview`), `vim-slime` (tmux target), `obsidian.nvim` (vault at `~/vaults/sylv_sync/`), `typescript-tools.nvim`.
 - Web language servers (`html`, `cssls`, `emmet_ls`) and `prettier` added for frontend work.

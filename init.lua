@@ -275,6 +275,54 @@ do
     group = vim.api.nvim_create_augroup('kickstart-highlight-yank', { clear = true }),
     callback = function() vim.hl.on_yank() end,
   })
+
+  -- [[ Cargo ]]
+  --  Neovim's Rust ftplugin already defines `:Cargo <args>` plus shortcuts like `:Cbuild`,
+  --  `:Crun`, `:Ctest` and `:Ccheck` in Rust buffers (see `:help rust-commands`). They all
+  --  hand the final `cargo ...` shell command to `g:cargo_shell_command_runner`, which we
+  --  point at the terminal runner below, so every cargo command behaves the same way:
+  --
+  --  - It runs from the project root (the nearest `Cargo.lock`, else `Cargo.toml`), so it
+  --    works no matter where Neovim was started.
+  --  - Output goes to a terminal split along the bottom while your cursor stays in the code.
+  --    Jump into it with <C-j> to scroll, or press `i` there to type input for `cargo run`.
+  --    Close it with `:q`. Running another command replaces the previous split.
+  --
+  --  For a quickfix list of errors instead, the same ftplugin sets `:compiler cargo` in
+  --  Cargo projects, so `:make build` / `:make clippy` work too.
+  local cargo_buf, cargo_root ---@type integer?, string?
+  ---@param cmd string The full shell command, e.g. `cargo build --release`
+  local function cargo_terminal(cmd)
+    -- Fall back to the last root, e.g. when re-running from inside the cargo split itself
+    local root = vim.fs.root(0, { 'Cargo.lock', 'Cargo.toml' }) or cargo_root
+    cargo_root = root
+    if cargo_buf and vim.api.nvim_buf_is_valid(cargo_buf) then vim.api.nvim_buf_delete(cargo_buf, { force = true }) end
+    vim.cmd 'botright 15new'
+    cargo_buf = vim.api.nvim_get_current_buf()
+    vim.fn.jobstart(cmd, { term = true, cwd = root })
+    -- A terminal window only follows new output while its cursor is on the last line
+    vim.cmd 'normal! G'
+    vim.cmd.wincmd 'p'
+  end
+
+  vim.api.nvim_create_user_command('CargoTerminal', function(opts) cargo_terminal(opts.args) end, {
+    nargs = '+',
+    desc = 'Run a shell command in the cargo terminal split',
+  })
+  vim.g.cargo_shell_command_runner = 'CargoTerminal'
+
+  -- The ftplugin's `:Cargo` only exists in Rust buffers; this one makes it available
+  -- everywhere else too (e.g. `:Cargo add serde` from `Cargo.toml`).
+  vim.api.nvim_create_user_command('Cargo', function(opts) cargo_terminal('cargo ' .. opts.args) end, {
+    nargs = '+',
+    desc = 'Run a cargo command in a terminal split',
+  })
+
+  vim.keymap.set('n', '<leader>cb', function() cargo_terminal 'cargo build' end, { desc = '[C]argo [B]uild' })
+  vim.keymap.set('n', '<leader>cc', function() cargo_terminal 'cargo check' end, { desc = '[C]argo [C]heck' })
+  vim.keymap.set('n', '<leader>cl', function() cargo_terminal 'cargo clippy' end, { desc = '[C]argo C[l]ippy' })
+  vim.keymap.set('n', '<leader>cr', function() cargo_terminal 'cargo run' end, { desc = '[C]argo [R]un' })
+  vim.keymap.set('n', '<leader>ct', function() cargo_terminal 'cargo test' end, { desc = '[C]argo [T]est' })
 end
 
 -- ============================================================
@@ -438,6 +486,7 @@ do
       { '<leader>t', group = '[T]oggle' },
       { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } }, -- Enable gitsigns recommended keymaps first
       { 'gr', group = 'LSP Actions', mode = { 'n' } },
+      { '<leader>c', group = '[C]argo' },
     },
   }
 
