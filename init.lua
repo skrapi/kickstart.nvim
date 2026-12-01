@@ -806,6 +806,9 @@ do
     cssls = {},
     emmet_ls = {},
 
+    -- Rust. Plain `rust_analyzer` rather than rustaceanvim (see the note above).
+    rust_analyzer = {},
+
     -- Julia. The LanguageServer.jl install lives in its own environment; if a
     -- dedicated julia binary exists for it, `cmd[1]` is swapped to it below.
     julials = {},
