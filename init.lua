@@ -819,6 +819,41 @@ do
         })
       end
 
+      -- Automatically show hover documentation (signature + docs) when your cursor rests on
+      -- a function or method call for a moment (`updatetime`, set in SECTION 1).
+      --
+      -- The LSP's semantic tokens tell function calls apart from other symbols, so this only
+      -- works with servers that provide them (most do, e.g. rust_analyzer and lua_ls).
+      -- `K` shows the same popup for any symbol; press it while the popup is open to jump in
+      -- and scroll, and `q` closes it again.
+      if client and client:supports_method('textDocument/hover', event.buf) then
+        local hover_opts = { border = 'rounded' } ---@type vim.lsp.buf.hover.Opts
+        map('K', function() vim.lsp.buf.hover(hover_opts) end, 'Hover documentation')
+
+        local hover_augroup = vim.api.nvim_create_augroup('kickstart-lsp-auto-hover', { clear = false })
+        -- LspAttach runs once per client, so reset first to avoid stacking duplicate autocmds
+        vim.api.nvim_clear_autocmds { group = hover_augroup, buffer = event.buf }
+        vim.api.nvim_create_autocmd('CursorHold', {
+          buffer = event.buf,
+          group = hover_augroup,
+          callback = function()
+            -- Don't cover up a popup that's already open (e.g. the diagnostic float from `]d`)
+            for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+              local config = vim.api.nvim_win_get_config(win)
+              if config.relative ~= '' and config.focusable then return end
+            end
+
+            -- Only for uses of a function, not where it's declared (you're already looking at it)
+            for _, token in ipairs(vim.lsp.semantic_tokens.get_at_pos() or {}) do
+              if (token.type == 'function' or token.type == 'method') and not token.modifiers.declaration then
+                vim.lsp.buf.hover(vim.tbl_extend('force', hover_opts, { focus = false, silent = true }))
+                return
+              end
+            end
+          end,
+        })
+      end
+
       -- The following code creates a keymap to toggle inlay hints in your
       -- code, if the language server you are using supports them
       --

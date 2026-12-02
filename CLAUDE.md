@@ -35,6 +35,7 @@ Upstream kickstart is the `upstream` remote: `git fetch upstream && git log --on
 - Pure tools that are *not* language servers (formatters, etc.) go in the `vim.list_extend(ensure_installed, { ... })` list, **not** in `servers` — currently `prettier` lives there.
 - **TypeScript is the exception**: handled by `typescript-tools.nvim` (set up at the end of SECTION 6), not by `tsc`/`ts_ls` in the `servers` table.
 - `julials` swaps `cmd[1]` to a dedicated julia binary, if present, by patching the resolved `vim.lsp.config.julials.cmd` after the enable loop.
+- **Auto-hover**: in the `LspAttach` callback, a `CursorHold` autocmd shows the hover popup when the cursor rests on a function/method *call* (detected via `vim.lsp.semantic_tokens.get_at_pos()`, so servers without semantic tokens don't get it). It skips declarations and won't cover an already-open focusable float. `K` is remapped to the same rounded-border hover.
 - Diagnostics render as **virtual lines** (`vim.diagnostic.config` in SECTION 2) — the built-in replacement for the old `lsp_lines.nvim` plugin.
 
 ## Formatting (SECTION 7)
