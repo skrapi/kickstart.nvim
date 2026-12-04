@@ -487,6 +487,7 @@ do
       { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } }, -- Enable gitsigns recommended keymaps first
       { 'gr', group = 'LSP Actions', mode = { 'n' } },
       { '<leader>c', group = '[C]argo' },
+      { '<leader>d', group = '[D]ebug' }, -- see lua/kickstart/plugins/debug.lua
     },
   }
 
@@ -1202,7 +1203,7 @@ do
   --  Here are some example plugins that I've included in the Kickstart repository.
   --  Uncomment any of the lines below to enable them (you will need to restart nvim).
   --
-  -- require 'kickstart.plugins.debug'
+  require 'kickstart.plugins.debug' -- Rust debugging via codelldb: <F5> in a Rust buffer
   -- require 'kickstart.plugins.indent_line'
   -- require 'kickstart.plugins.lint'
   require 'kickstart.plugins.autopairs'
