@@ -41,7 +41,7 @@ Upstream kickstart is the `upstream` remote: `git fetch upstream && git log --on
 
 ## Formatting (SECTION 7)
 
-`conform.nvim` formats on save for every filetype **except C/C++** (`disable_filetypes` in `format_on_save`). `formatters_by_ft` maps Lua → `stylua` and the web filetypes → `prettier`. A new formatter must also be installed by Mason — add it to the `ensure_installed` list in SECTION 6.
+`conform.nvim` formats on save for every filetype **except C/C++** (`disable_filetypes` in `format_on_save`). `formatters_by_ft` maps Lua → `stylua` and the web filetypes and Markdown → `prettier`. A new formatter must also be installed by Mason — add it to the `ensure_installed` list in SECTION 6.
 
 ## Local customizations beyond stock kickstart
 

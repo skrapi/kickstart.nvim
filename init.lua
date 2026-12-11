@@ -970,7 +970,7 @@ do
   local ensure_installed = vim.tbl_keys(servers or {})
   vim.list_extend(ensure_installed, {
     -- Extra tools (formatters, etc.) that are not language servers.
-    'prettier', -- Formatter for web filetypes (see Section 6)
+    'prettier', -- Formatter for web filetypes and Markdown (see Section 7)
   })
 
   require('mason-tool-installer').setup { ensure_installed = ensure_installed }
@@ -1031,6 +1031,9 @@ do
       javascriptreact = { 'prettier' },
       typescript = { 'prettier' },
       typescriptreact = { 'prettier' },
+      -- Prettier's default `proseWrap: "preserve"` leaves paragraph line breaks alone,
+      -- so it tidies lists, tables, emphasis and spacing without reflowing prose.
+      markdown = { 'prettier' },
       -- Conform can also run multiple formatters sequentially
       -- python = { "isort", "black" },
       --
